@@ -1,0 +1,11 @@
+[Unit]
+Description=EduPage agent – HA export every 15 minutes (restores sensors after HA restart)
+
+[Timer]
+OnBootSec=2min
+OnCalendar=*:0/15
+AccuracySec=30s
+Unit=edupage-agent-export.service
+
+[Install]
+WantedBy=timers.target

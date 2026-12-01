@@ -1,0 +1,11 @@
+[Unit]
+Description=EduPage agent – daily local backup (local time)
+
+[Timer]
+OnCalendar=*-*-* 02:30:00 Europe/Bratislava
+Persistent=true
+AccuracySec=5min
+Unit=edupage-agent-backup.service
+
+[Install]
+WantedBy=timers.target

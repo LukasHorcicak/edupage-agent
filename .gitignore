@@ -1,0 +1,9 @@
+secrets/*
+!secrets/README.md
+config/agent.json
+config/children.json
+data/
+__pycache__/
+*.pyc
+.venv/
+*.sqlite

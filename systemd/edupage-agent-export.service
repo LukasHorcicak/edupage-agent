@@ -1,0 +1,20 @@
+[Unit]
+Description=EduPage agent – export of local data to Home Assistant sensors (no EduPage login)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=edupage-agent
+Group=edupage-agent
+WorkingDirectory=/var/lib/edupage-agent
+Environment=EDUPAGE_AGENT_BASE=/var/lib/edupage-agent
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/var/lib/edupage-agent/.venv/bin/python /var/lib/edupage-agent/ha_export.py
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/edupage-agent
+TimeoutStartSec=60

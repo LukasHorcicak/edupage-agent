@@ -1,0 +1,20 @@
+[Unit]
+Description=EduPage agent – local backup of data/ and config/ (no secrets), rotation 7 days + 4 weeks
+
+[Service]
+Type=oneshot
+User=edupage-agent
+Group=edupage-agent
+WorkingDirectory=/var/lib/edupage-agent
+Environment=EDUPAGE_AGENT_BASE=/var/lib/edupage-agent
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+# počká na dobehnutie synchronizácie (rovnaký zámok), aby záloha nevznikla uprostred zberu
+ExecStart=/usr/bin/flock -w 900 /var/lib/edupage-agent/data/.sync.lock /var/lib/edupage-agent/.venv/bin/python /var/lib/edupage-agent/zaloha.py vytvor
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/edupage-agent/data
+InaccessiblePaths=/var/lib/edupage-agent/secrets
+TimeoutStartSec=1200

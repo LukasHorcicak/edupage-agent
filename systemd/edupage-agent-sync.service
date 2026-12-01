@@ -1,0 +1,20 @@
+[Unit]
+Description=EduPage agent – synchronization (read-only EduPage, optional local LLM on LAN, no notifications)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=edupage-agent
+Group=edupage-agent
+WorkingDirectory=/var/lib/edupage-agent
+Environment=EDUPAGE_AGENT_BASE=/var/lib/edupage-agent
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+ExecStart=/usr/bin/flock -n /var/lib/edupage-agent/data/.sync.lock /usr/bin/bash /var/lib/edupage-agent/edupage-sync.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/edupage-agent/data
+TimeoutStartSec=600

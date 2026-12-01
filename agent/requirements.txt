@@ -1,0 +1,2 @@
+# Testované s 0.13.3. Novšie verzie (0.14.x) zatiaľ neoverené.
+edupage-api==0.13.3

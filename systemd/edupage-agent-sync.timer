@@ -1,0 +1,14 @@
+[Unit]
+Description=EduPage agent – scheduled synchronization (local time)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 08..15:00:00 Europe/Bratislava
+OnCalendar=Mon..Fri *-*-* 20:00:00 Europe/Bratislava
+OnCalendar=Mon..Fri *-*-* 22:00:00 Europe/Bratislava
+OnCalendar=Sun *-*-* 18:00:00 Europe/Bratislava
+Persistent=false
+AccuracySec=1min
+Unit=edupage-agent-sync.service
+
+[Install]
+WantedBy=timers.target

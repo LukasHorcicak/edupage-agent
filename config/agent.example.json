@@ -1,0 +1,8 @@
+{
+  "home_assistant_url": "http://homeassistant.local:8123",
+  "ollama_url": "",
+  "ollama_model": "qwen3.5:9b-q4_K_M",
+  "timezone": "Europe/Bratislava",
+  "kalendar": "calendar.skola",
+  "llm_max_za_beh": 5
+}
