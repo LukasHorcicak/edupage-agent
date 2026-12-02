@@ -46,6 +46,13 @@ automation:
       - čo bude mať zajtra na obed {dieta}
       - aký je zajtra obed [u] {dieta}
       - čo bude {dieta} zajtra obedovať
+      - čo (je|bude) zajtra [v škole] na obed
+      - čo (je|bude) [v škole] zajtra na obed
+      - čo (je|bude) na obed [v škole] zajtra
+      - čo majú [deti] zajtra [v škole] na obed
+      - čo má {dieta} zajtra na obed [v škole]
+      - čo má zajtra {dieta} na obed [v škole]
+      - '[aký je] zajtrajší [školský] obed'
       id: obed_zajtra
     - trigger: conversation
       command:
@@ -55,6 +62,16 @@ automation:
       - čo mal dnes na obed {dieta}
       - čo bolo dnes na obed [u] {dieta}
       - aký je dnes obed [u] {dieta}
+      - čo (je|bude) dnes [v škole] na obed
+      - čo (je|bude) [v škole] dnes na obed
+      - čo (je|bude) na obed [v škole] dnes
+      - čo majú [deti] dnes [v škole] na obed
+      - čo má {dieta} dnes na obed [v škole]
+      - čo má dnes {dieta} na obed [v škole]
+      - '[aký je] dnešný [školský] obed'
+      - čo je na obed
+      - čo majú [deti] [v škole] [a] [v škôlke] na obed
+      - čo (majú|budú mať) deti na obed
       id: obed_dnes
     - trigger: conversation
       command:
@@ -326,6 +343,9 @@ automation:
       - conditions: "{{ verejne and trigger.id in ['znamky','priemer','priemery','prehlad','trieda','spravy','precitaj_spravu','precitaj_predch','profil','dochadzka','znamky_predmet','knizka','a_report','a_slabe','a_trend','a_polrok','a_posledna','a_ucivo','a_dochadzka','a_preco'] }}"
         sequence:
         - set_conversation_response: Toto sú súkromné školské informácie, na tomto zariadení ich nahlas nepoviem. Spýtaj sa ma prosím na mobile.
+      - conditions: "{{ 'obed' in (trigger.sentence | lower) and not trigger.id.startswith('a_') }}"
+        sequence:
+        - set_conversation_response: "{% set s = trigger.sentence | lower %}{% set kedy = 'zajtra' if 'zajtra' in s else 'dnes' %}{% set kids = [cid] if cid else (states.sensor | selectattr('entity_id','match','^sensor[.]edupage_.*_profil$') | selectattr('attributes.ma_jedalen','eq',true) | map(attribute='attributes.id') | list) %}{% set ns = namespace(t=[]) %}{% for k in kids %}{% set x = state_attr('sensor.edupage_' ~ k ~ '_odpovede', 'obed_' ~ kedy) %}{% if x %}{% set ns.t = ns.t + [x] %}{% endif %}{% endfor %}{{ ns.t | join(' ') if ns.t else 'Jedálny lístok na ' ~ kedy ~ ' z EduPage zatiaľ nemám.' }}"
       - conditions: "{{ trigger.id == 'stav_agenta' }}"
         sequence:
         - set_conversation_response: "{% set z = states.sensor.edupage_zdravie %}{% if z is none %}Stav EduPage agenta zatiaľ nepoznám.{% elif (now() - z.last_updated).total_seconds() > 3600 %}Stav EduPage agenta sa viac ako hodinu neaktualizoval, export do Home Assistanta zrejme nebeží. Posledný stav: {{ z.attributes.veta | default('neznámy') }}{% else %}{{ z.attributes.veta | default('Stav EduPage agenta zatiaľ nepoznám.') }}{% endif %}"
@@ -409,7 +429,7 @@ automation:
 script:
   skolske_terminy:
     alias: Školské termíny
-    description: 'Vráti školské údaje dieťaťa: profil (celkový priemer, priemery predmetov, vymeškané hodiny), plné texty správ od učiteľov, termíny a platby, akcie a prázdniny. S parametrom predmet vráti VŠETKY známky z predmetu (dátum, známka, za čo, váha, priemer triedy) a domáce úlohy z neho, podľa ktorých vidno preberané učivo. Iba čítanie. Použi pri otázkach na známky, priemery, za čo dostala známku, čo preberajú, v čom sa zlepšiť, čo písala učiteľka, termíny, vymeškané hodiny. Obsahuje aj Žiacku knižku: archív známok po školských rokoch a polrokoch (porovnanie s minulým rokom) a opravené či zmazané známky. Pri známkach z predmetu je aj ucivo – čo sa vtedy preberalo. Obsahuje aj organizér: najbližšie písomky a e-testy, platby (s príznakom na_overenie), školské akcie a udalosti zo správ, zmenu zajtrajšieho vyučovania, správy na potvrdenie, prehľad na zajtra a na týždeň. Obsahuje aj analýzu prospechu (trend za mesiac, slabšie oblasti s učivom, porovnanie polrokov, posledná známka a jej učivo, dochádzka po mesiacoch a predmetoch, týždenný report, učivo po týždňoch).'
+    description: 'Vráti školské údaje dieťaťa: profil (celkový priemer, priemery predmetov, vymeškané hodiny), plné texty správ od učiteľov, termíny a platby, akcie a prázdniny. S parametrom predmet vráti VŠETKY známky z predmetu (dátum, známka, za čo, váha, priemer triedy) a domáce úlohy z neho, podľa ktorých vidno preberané učivo. Iba čítanie. Použi pri otázkach na známky, priemery, za čo dostala známku, čo preberajú, v čom sa zlepšiť, čo písala učiteľka, termíny, vymeškané hodiny. Obsahuje aj Žiacku knižku: archív známok po školských rokoch a polrokoch (porovnanie s minulým rokom) a opravené či zmazané známky. Pri známkach z predmetu je aj ucivo – čo sa vtedy preberalo. Obsahuje aj organizér: najbližšie písomky a e-testy, platby (s príznakom na_overenie), školské akcie a udalosti zo správ, zmenu zajtrajšieho vyučovania, správy na potvrdenie, prehľad na zajtra a na týždeň. Obsahuje aj analýzu prospechu (trend za mesiac, slabšie oblasti s učivom, porovnanie polrokov, posledná známka a jej učivo, dochádzka po mesiacoch a predmetoch, týždenný report, učivo po týždňoch). Obsahuje aj pole obedy: čo majú deti dnes a zajtra na obed v škole (jedálny lístok z EduPage).'
     mode: parallel
     fields:
       dieta:
@@ -445,6 +465,7 @@ script:
           predmet_detail: "{% set q = (predmet | default('') | lower)[:3] %}{% set a = state_attr('sensor.edupage_' ~ kid ~ '_analyza','predmety') or {} %}{% set u = state_attr('sensor.edupage_' ~ kid ~ '_analyza','ucivo') or {} %}{% set ns = namespace(o={}) %}{% for p, x in a.items() if kid and q and (p | lower)[:3] == q %}{% set ns.o = {'predmet': p, 'priemer': x.priemer, 'trend_30_dni': x.trend30, 'trend_90_dni': x.trend90, 'slabsie_znamky': x.slabsie, 'ucivo_tyzden': u.get(p)} %}{% endfor %}{{ ns.o }}"
           zakladne_roky: "{% set r = state_attr('sensor.edupage_' ~ kid ~ '_ziacka_knizka','roky') or {} %}{% set ns = namespace(o={}) %}{% for k, x in r.items() if kid %}{% set ns.o = dict(ns.o, **{k: x.priemer}) %}{% endfor %}{{ ns.o }}"
           poznamka: "Odpovedaj stručne po slovensky z týchto údajov. Položky s istotou 'na overenie' označ ako neisté. Príčiny horších známok neuvádzaj, ak nie sú v údajoch."
+          obedy: "{% set ns = namespace(o=[]) %}{% for p in states.sensor if p.entity_id.startswith('sensor.edupage_') and p.entity_id.endswith('_profil') %}{% set o = 'sensor.edupage_' ~ p.attributes.id ~ '_odpovede' %}{% set ns.o = ns.o + [{'dieta': p.attributes.meno, 'dnes': state_attr(o,'obed_dnes'), 'zajtra': state_attr(o,'obed_zajtra')}] %}{% endfor %}{{ ns.o }}"
     - stop: Hotovo
       response_variable: vysledok
   pridaj_do_skolskeho_kalendara:

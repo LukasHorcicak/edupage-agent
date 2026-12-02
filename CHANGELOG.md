@@ -1,5 +1,10 @@
 # Zoznam zmien
 
+## Nevydané
+- **Balíček HA – obed:** každá hlasová veta so slovom „obed“ odpovie jedálnym lístkom (predtým ju mohla zachytiť veta rozvrhu „čo má {dieťa} v {deň}“, napr. „čo má dnes Janka na obed v škole“). Bez mena dieťaťa povie obed všetkých detí s jedálňou. Nové vety: „čo je dnes v škole na obed“, „čo majú deti zajtra na obed“, „aký je dnešný obed“ a ďalšie.
+- **Skript „Školské termíny“** vracia aj pole `obedy` (dnes a zajtra pre každé dieťa), takže LLM vie odpovedať na otázky o obede.
+- Kód agenta bez zmeny.
+
 ## 1.0.0-rc.1 (2026-12-01): kandidát na vydanie 1.0
 Verzia 1.0.0 bude vydaná po 14 dňoch prevádzky bez chyby (najskôr 13. 12. 2026). Zmeny oproti 0.9.5 v skratke:
 - **Integrita údajov:** stavy oblastí `OK` / `STALE` / `ERROR`, posledné platné údaje pri výpadku, nič sa nemaže pri výpadku (známky, kalendár).
